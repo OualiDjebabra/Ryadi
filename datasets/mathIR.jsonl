@@ -1,0 +1,31 @@
+[
+    {
+        "problem": "On considère la suite Un ...",
+
+        "questions": [
+            {
+                "id": 1,
+                "text": "Montrer que Un<2.",
+                "ir": "SEQUENCE BOUNDED"
+            },
+
+            {
+                "id": 2,
+                "text": "Montrer que la suite est croissante.",
+                "ir": "SEQUENCE MONOTONICITY"
+            }
+        ]
+    },
+
+    {
+        "problem": "Soit f(x)=x²-4x+3.",
+
+        "questions": [
+            {
+                "id": 1,
+                "text": "Calculer f'(x).",
+                "ir": "FUNCTION DERIVATIVE"
+            }
+        ]
+    }
+]
