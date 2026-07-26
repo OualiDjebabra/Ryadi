@@ -29,23 +29,23 @@ class SentencePieceEncoder:
 
 class Model:
 
-    def __init__(self, inputText,
-                 modelPath="math_tokenizer.model",
-                 numSMTs=400):
+    def __init__(self, inputText, modelPath="math_tokenizer.model", numSMTs=400):
 
         self.inputText = inputText
         self.numSMTs = numSMTs
+        self.lastTokenIDs = None
 
+        # Load tokenizer once
         self.encoder = SentencePieceEncoder(modelPath)
 
+        # Random initialization of token -> SMT affinity matrix
+        # Shape: (vocab_size, numSMTs)
         self.embeddingMatrix = (
             np.random.randn(
                 self.encoder.vocab_size,
                 self.numSMTs
             ).astype(np.float32) * 0.01
         )
-
-        self.lastTokenIDs = []
 
         self.SMTtoID = {}
         self.IDtoSMT = {}
@@ -54,9 +54,8 @@ class Model:
 
         ids = self.encoder.encode(self.inputText)
 
-        self.lastTokenIDs = ids
-
-        scores = self.embeddingMatrix[ids].mean(axis=0)
+        # Sum all token affinity vectors
+        scores = self.embeddingMatrix[ids].sum(axis=0)
 
         return scores
 
@@ -71,22 +70,20 @@ class Model:
 
     def predict(self, threshold=0.6):
 
-        prediction = self.attraction_scores()
+        scores = self.attraction_scores()
 
-        return (prediction > threshold).astype(np.uint8)
+        booleanVector = (scores > threshold).astype(np.uint8)
+
+        return booleanVector
 
     def predict_smts(self, threshold=0.6):
 
-        prediction = self.predict(threshold)
+        booleanVector = self.predict(threshold)
 
         smts = []
 
-        for i, value in enumerate(prediction):
-
-            if value:
-
-                smts.append(
-                    self.IDtoSMT.get(i, f"SMT_{i}")
-                )
+        for i, value in enumerate(booleanVector):
+            if value == 1:
+                smts.append(self.IDtoSMT.get(i, f"SMT_{i}"))
 
         return smts

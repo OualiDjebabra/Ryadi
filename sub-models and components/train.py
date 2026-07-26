@@ -1,238 +1,57 @@
 import math
-import random
-import os
 import importlib.util
 from pathlib import Path
-import numpy as np
 
-# ===========================
-# Load model
-# ===========================
+
 
 spec = importlib.util.spec_from_file_location(
     "Ryadi_v1_0",
     Path(__file__).with_name("Ryadi-v1.0.py")
 )
-
 Ryadi_v1_0 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(Ryadi_v1_0)
 
-
-class Train:
-
+class train:
     def __init__(self, lr):
+        self.model=Ryadi_v1_0.Model(inputText="Sample input text for training")
+        self.samples=None
+        self.target_SMTs=[]
+        self.lr=lr
+        with open("dataset/arabic-math-corpus.txt", "r", encoding="utf-8") as f:
+            self.samples = f.read().split("\\END_OF_SAMPLE")
 
-        self.lr = lr
 
-        self.model = Ryadi_v1_0.Model(inputText="")
-
-        # -------------------------
-        # Load previous checkpoint
-        # -------------------------
-
-        self.start_epoch = 0
-
-        if os.path.exists("ryadi_checkpoint.npz"):
-
-            checkpoint = np.load("ryadi_checkpoint.npz")
-
-            self.model.embeddingMatrix = checkpoint["embedding"]
-
-            self.start_epoch = int(checkpoint["epoch"])
-
-            self.lr = float(checkpoint["learning_rate"])
-
-            print(f"Checkpoint loaded (Epoch {self.start_epoch})")
-
-        else:
-
-            print("No checkpoint found. Starting new training.")
-
-        # -------------------------
-        # Load dataset
-        # -------------------------
-
-        with open(
-            "dataset/arabic-math-corpus.txt",
-            "r",
-            encoding="utf-8"
-        ) as f:
-
-            self.samples = [
-                s.strip()
-                for s in f.read().split("\\END_OF_SAMPLE")
-                if s.strip()
-            ]
-
-        # Fill this with one 400-dim boolean vector
-        # for every sample.
-        self.target_SMTs = []
-
-    # =======================================
-    # Binary Cross Entropy
-    # =======================================
-
-    def binary_cross_entropy(self, prediction, target):
+    def binary_cross_entropy(self,prediction, target):
 
         epsilon = 1e-7
 
-        prediction = np.clip(
-            prediction,
-            epsilon,
-            1 - epsilon
-        )
+        loss = 0.0
 
-        return -np.mean(
+        for p, y in zip(prediction, target):
 
-            target * np.log(prediction)
+            # Prevent log(0)
+            p = max(epsilon, min(1 - epsilon, p))
 
-            +
+            loss += y * math.log(p) + (1 - y) * math.log(1 - p)
 
-            (1 - target)
-
-            * np.log(1 - prediction)
-
-        )
-
-    # =======================================
+        return -loss / len(prediction)
 
     def gradient(self, prediction, target):
+        gradients = prediction - target
+        return gradients
 
-        return prediction - target
-
-    # =======================================
-
-    def accuracy(self):
-
-        correct = 0
-
-        for sample, target in zip(
-                self.samples,
-                self.target_SMTs):
-
+    def train_model(self):
+        for sample in self.samples:
             self.model.inputText = sample
-
-            prediction = self.model.predict()
-
-            if np.array_equal(
-                    prediction,
-                    target):
-
-                correct += 1
-
-        return correct / len(self.samples)
-
-    # =======================================
-
-    def save_checkpoint(self, epoch):
-
-        np.savez(
-
-            "ryadi_checkpoint.npz",
-
-            embedding=self.model.embeddingMatrix,
-
-            epoch=epoch,
-
-            learning_rate=self.lr,
-
-            vocab_size=self.model.encoder.vocab_size,
-
-            num_smts=self.model.numSMTs
-
-        )
-
-    # =======================================
-
-    def train_model(self, epochs):
-
-        if len(self.samples) != len(self.target_SMTs):
-
-            raise ValueError(
-                "Each sample must have one target vector."
-            )
-
-        for epoch in range(
-                self.start_epoch,
-                epochs):
-
-            # Shuffle dataset every epoch
-
-            combined = list(
-                zip(
-                    self.samples,
-                    self.target_SMTs
-                )
-            )
-
-            random.shuffle(combined)
-
-            self.samples, self.target_SMTs = map(
-                list,
-                zip(*combined)
-            )
-
-            total_loss = 0.0
-
-            for sample, target in zip(
-                    self.samples,
-                    self.target_SMTs):
-
-                # ------------------
-                # Forward
-                # ------------------
-
-                self.model.inputText = sample
-
-                prediction = (
-                    self.model.attraction_scores()
-                )
-
-                # ------------------
-                # Loss
-                # ------------------
-
-                loss = self.binary_cross_entropy(
-                    prediction,
-                    target
-                )
-
-                total_loss += loss
-
-                # ------------------
-                # Gradient
-                # ------------------
-
-                gradient = self.gradient(
-                    prediction,
-                    target
-                )
-
-                # ------------------
-                # Weight update
-                # ------------------
-
+            SMTs = self.model.predict_smts()
+            if SMTs == self.target_SMTs[self.samples.index(sample)]:
+                print(f"Step {self.samples.index(sample)}, Loss: Prediction matches target SMTs, no need for update.")
+            else:
+                print(
+                    f"Step {self.samples.index(sample)}, Loss:{self.binary_cross_entropy(self.model.attraction_scores(), self.target_SMTs[self.samples.index(sample)])} ")
                 for token_id in self.model.lastTokenIDs:
+                    self.model.embeddingMatrix[token_id] -= self.lr * self.gradient(self.model.attraction_scores(), self.target_SMTs[self.samples.index(sample)])
+                
 
-                    self.model.embeddingMatrix[
-                        token_id
-                    ] -= self.lr * gradient
+                
 
-            average_loss = (
-                total_loss /
-                len(self.samples)
-            )
-
-            accuracy = (
-                self.accuracy() * 100
-            )
-
-            print(
-                f"Epoch {epoch + 1} "
-                f"| Loss = {average_loss:.6f} "
-                f"| Accuracy = {accuracy:.2f}%"
-            )
-
-            self.save_checkpoint(epoch + 1)
-
-        print("Training finished.")
