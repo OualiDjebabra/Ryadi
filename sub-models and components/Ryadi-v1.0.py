@@ -49,6 +49,9 @@ class Model:
 
         self.SMTtoID = {}
         self.IDtoSMT = {}
+        self.SMTimportance=[]
+        self.Vector_solutions=[]
+        self.solutions=[]
 
     def compute_scores(self):
 
@@ -90,3 +93,132 @@ class Model:
                 )
 
         return smts
+
+
+    """def get_solution(self):
+
+        prediction = self.predict()
+
+        if prediction in self.Vector_solutions:
+            return self.solutions[self.Vector_solutions.index(prediction)]
+
+        else:
+
+            matching_count = []
+            False_diff = []
+
+            # Compute scores for every solution vector
+            for vector in self.Vector_solutions:
+
+                count1 = 0
+                count2 = 0
+
+                for x, y in zip(vector, prediction):
+
+                    if x == 1 and y == 1:
+                        count1 += 1
+
+                    if x == 0 and y == 1:
+                        count2 += 1
+
+                matching_count.append(count1)
+                False_diff.append(count2)
+
+            max_matching_count = max(matching_count)
+            min_false_diff = min(False_diff)
+
+            indecies = []
+
+            # Find all vectors having the maximum matching count
+            for i, value in enumerate(matching_count):
+                if value == max_matching_count:
+                    indecies.append(i)
+
+            # Only one winner
+            if len(indecies) == 1:
+                return self.solutions[indecies[0]]
+
+            # Tie breaking
+            else:
+
+                false_diff_minus_min_false_diff = []
+
+                for index in indecies:
+                    false_diff_minus_min_false_diff.append(
+                        False_diff[index] - min_false_diff
+                    )
+
+                min_false_diff_minus_min_false_diff = min(
+                    false_diff_minus_min_false_diff
+                )
+
+                best_position = false_diff_minus_min_false_diff.index(
+                    min_false_diff_minus_min_false_diff
+                )
+
+                index_min_false_diff_minus_min_false_diff = indecies[best_position]
+
+                return self.solutions[index_min_false_diff_minus_min_false_diff]"""
+                
+
+    def find_solution(self):
+
+        prediction = self.predict()
+
+        # Exact match
+        if prediction in self.Vector_solutions:
+            return self.solutions[self.Vector_solutions.index(prediction)]
+
+        else:
+
+            matching = []
+            False_diff = []
+            True_diff = []
+
+            # Compute scores for every solution vector
+            for vector in self.Vector_solutions:
+
+                count1 = 0
+                count2 = 0
+                count3 = 0
+
+                for index, (x, y) in enumerate(zip(prediction, vector)):
+
+                    # Matching SMTs
+                    if x == 1 and y == 1:
+                        count1 += self.SMTimportance[index]
+
+                    # Extra SMTs
+                    if x == 0 and y == 1:
+                        count2 -= 0.5 * self.SMTimportance[index]
+
+                    # Missing SMTs
+                    if x == 1 and y == 0:
+                        count3 -= 2 * self.SMTimportance[index]
+
+                # Save ONE score for this solution
+                matching.append(count1)
+                False_diff.append(count2)
+                True_diff.append(count3)
+
+            # Final score for every solution
+            scores = []
+
+            for i in range(len(self.Vector_solutions)):
+                scores.append(
+                    matching[i] +
+                    False_diff[i] +
+                    True_diff[i]
+                )
+
+            # Best solution
+            Best_Rank = scores.index(max(scores))
+
+            # Ranking (highest score first)
+            """ranking = sorted(
+                enumerate(scores),
+                key=lambda x: x[1],
+                reverse=True
+            )"""
+
+            return self.solutions[Best_Rank]
