@@ -1,3 +1,4 @@
+import re
 import math
 import random
 import os
@@ -20,8 +21,8 @@ spec.loader.exec_module(Ryadi_v1_0)
 
 class Train:
 
-    def __init__(self, lr):
-
+    def __init__(self, lr, epochs):
+        self.epochs=epochs
         self.lr = lr
 
         self.model = Ryadi_v1_0.Model(inputText="")
@@ -52,17 +53,28 @@ class Train:
         # Load dataset
         # -------------------------
 
+
         with open(
             "dataset/arabic-math-corpus.txt",
             "r",
             encoding="utf-8"
         ) as f:
 
-            self.samples = [
-                s.strip()
-                for s in f.read().split("\\END_OF_SAMPLE")
-                if s.strip()
-            ]
+            text = f.read()
+
+        self.samples = [
+
+            sample.strip()
+
+            for sample in re.findall(
+                r"<q>(.*?)(?=<q>|<context>|<endOfExercise>|$)",
+                text,
+                flags=re.DOTALL
+            )
+
+            if sample.strip()
+
+        ]
 
         # Fill this with one 400-dim boolean vector
         # for every sample.
@@ -125,7 +137,7 @@ class Train:
     # =======================================
 
     def save_checkpoint(self, epoch):
-
+        epochs=self.epochs
         np.savez(
 
             "ryadi_checkpoint.npz",
@@ -144,8 +156,8 @@ class Train:
 
     # =======================================
 
-    def train_model(self, epochs):
-
+    def train_model(self):
+        epochs=self.epochs
         if len(self.samples) != len(self.target_SMTs):
 
             raise ValueError(
@@ -236,3 +248,27 @@ class Train:
             self.save_checkpoint(epoch + 1)
 
         print("Training finished.")
+
+
+if __name__ == "__main__":
+
+    trainer = Train(lr=0.01, epochs=1)
+
+    # ==========================================
+    # TEMPORARY: Dummy targets for testing only
+    # ==========================================
+
+    trainer.target_SMTs = [
+
+        np.zeros(
+            trainer.model.numSMTs,
+            dtype=np.uint8
+        )
+
+        for _ in trainer.samples
+
+    ]
+
+    trainer.train_model(
+        epochs=20
+    )
