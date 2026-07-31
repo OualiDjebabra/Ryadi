@@ -55,7 +55,7 @@ class Train:
 
 
         with open(
-            "dataset/arabic-math-corpus.txt",
+            "components/rawText.txt",
             "r",
             encoding="utf-8"
         ) as f:
@@ -76,9 +76,21 @@ class Train:
 
         ]
 
+
         # Fill this with one 400-dim boolean vector
         # for every sample.
-        self.target_SMTs = []
+        self.target_SMTs = np.array([
+            [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0],
+            [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1]
+        ], dtype=np.float32)
 
     # =======================================
     # Binary Cross Entropy
@@ -224,11 +236,10 @@ class Train:
                 # Weight update
                 # ------------------
 
-                for token_id in self.model.lastTokenIDs:
+                
 
-                    self.model.embeddingMatrix[
-                        token_id
-                    ] -= self.lr * gradient
+                for token_id in set(self.model.lastTokenIDs):
+                    self.model.embeddingMatrix[token_id] -= self.lr * gradient
 
             average_loss = (
                 total_loss /
@@ -252,23 +263,14 @@ class Train:
 
 if __name__ == "__main__":
 
-    trainer = Train(lr=0.01, epochs=1)
+    trainer = Train(lr=0.001, epochs=10000)
 
     # ==========================================
     # TEMPORARY: Dummy targets for testing only
     # ==========================================
 
-    trainer.target_SMTs = [
 
-        np.zeros(
-            trainer.model.numSMTs,
-            dtype=np.uint8
-        )
 
-        for _ in trainer.samples
+    
 
-    ]
-
-    trainer.train_model(
-        epochs=20
-    )
+    trainer.train_model()

@@ -7,7 +7,7 @@ class SentencePieceTrainer:
 
     def __init__(
         self,
-        input_file="C:\\Users\\ADM\\Desktop\\Ryadi\\sub-models and components\\rawText.txt",
+        input_file="C:/Users/ADM/Desktop/Ryadi/sub-models and components/rawText.txt",
         cleaned_file="tokenizer_corpus.txt",
         model_prefix="math_tokenizer",
         vocab_size=5000
@@ -96,15 +96,10 @@ class SentencePieceTrainer:
 if __name__ == "__main__":
 
     trainer = SentencePieceTrainer(
-
-        input_file="rawText.txt",
-
-        cleaned_file="tokenizer_corpus.txt",
-
+        input_file="../dataset/arabic-math-corpus.txt",
+        cleaned_file="../dataset/tokenizer_corpus.txt",
         model_prefix="math_tokenizer",
-
-        vocab_size=300
-
+        vocab_size=8000
     )
 
     trainer.train()

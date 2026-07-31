@@ -63,7 +63,7 @@ class Ryadi:
 
         self.model = Ryadi_v1_0.Model(inputText=exerciseText)
 
-        self.extractedData = extractor.extractor(
+        self.extractedData = extractor.Extract(
             exerciseText=exerciseText
         )
 
