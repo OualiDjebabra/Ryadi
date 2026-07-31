@@ -1,11 +1,16 @@
 import numpy as np
 import sentencepiece as spm
+from pathlib import Path
+import os
 
+print(os.getcwd())
 
 class SentencePieceEncoder:
 
     def __init__(self, model_path):
-        self.sp = spm.SentencePieceProcessor(model_file=model_path)
+        self.sp = spm.SentencePieceProcessor(
+            model_file=str(model_path)
+        )
 
     def encode(self, text):
         return self.sp.encode(text, out_type=int)
@@ -30,8 +35,8 @@ class SentencePieceEncoder:
 class Model:
 
     def __init__(self, inputText,
-                 modelPath="math_tokenizer.model",
-                 numSMTs=400):
+                 modelPath=Path("Ryadi/components/dzair_ryadi_tokenizer.model"),
+                 numSMTs=18):
 
         self.inputText = inputText
         self.numSMTs = numSMTs
@@ -47,10 +52,60 @@ class Model:
 
         self.lastTokenIDs = []
 
-        self.SMTtoID = {}
-        self.IDtoSMT = {}
-        self.SMTimportance=[]
-        self.Vector_solutions=[]
+        self.SMTtoID = {"derivative":0,
+                        "signTable":1,
+                        "change":2,
+                        "study":3,
+                        "averageVlaueTheorem":4,
+                        "show":5,
+                        "conclude":6,
+                        "limit":7,
+                        "calculate":8,
+                        "straightAsymptoteOblique":9,
+                        "straightRelativePosition":10,
+                        "enclosion":11,
+                        "alpha":12,
+                        "Fimage":13,
+                        "graph":14,
+                        "function":15,
+                        "draw":16,
+                        "realMedium":17
+                        }
+        self.IDtoSMT = {
+            0: "derivative",
+            1:"signTable",
+            2:"change",
+            3:"study",
+            4:"averageVlaueTheorem",
+            5:"show",
+            6:"conclude",
+            7:"limit",
+            8:"calculate",
+            9:"straightAsymptoteOblique",
+            10:"straightRelativePosition",
+            11:"enclosion",
+            12:"alpha",
+            13:"Fimage",
+            14:"graph",
+            15:"function",
+            16:"draw",
+            17:"realMedium"
+
+        }
+        self.SMTimportance=[2,2,2,1,2,1,1,2,1,2,2,2,1,2,2,2,1,2]
+        self.Vector_solutions=[[1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                           [0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                           [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                           [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                           [0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                           [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                           [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+                           [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0],
+                           [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0],
+                           [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1]
+
+                           ]
+        
         self.solutions=[]
 
     def compute_scores(self):

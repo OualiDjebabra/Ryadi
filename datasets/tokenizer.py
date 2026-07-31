@@ -89,22 +89,126 @@ if __name__ == "__main__":
     # Create a dummy corpus file for demonstration
     dummy_corpus_path = "arabic_math_corpus.txt"
 
-    sample_training_data = [
-        "المعادلة الأولى هي: س^2 + 5 = 12",
-        "احسب تكامل f(x) بالنسبة لـ x.",
-        "الدالة التربيعية ص = أ س^2 + ب س + ج",
-        "إذا كان س > 0 فإن x + y = 10"
-    ]
+    
 
     with open(dummy_corpus_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(sample_training_data))
+        f.write("""<context>نعتبر الدّالة العددية $g$ المعرّفة على $\mathbb{R}$ كما يلي :
+
+$$
+g(x)=x^{3}+6 x+12
+$$ 
+
+<q>(1) ادرس اتجاه تغير الدالة $g$\\
+<q>(2) بيّن أنّ المعادلة $g(x)=0$ تقبل حلّا وحيدا $\alpha$ حيث : $1,48 \prec \alpha \prec-1,47$\\
+ثمّ استنتج حسب قيم $x$ إشارة $g(x)$\\
+<context>نعتبر الذّالة العددية $f$ المعرّفة على $\mathbb{R}$ بـــا
+
+$$
+f(x)=\frac{x^{3}-6}{x^{2}+2}
+$$
+
+ليكن $\left(C_{f}\right)$ المنحنى الممثّل لها في مستوٍ منسوب إلى معلم متعامد و متجانس $(o, \vec{i}, \vec{j})$\\
+
+<q>$. \lim _{x \rightarrow+\infty} f(x), \lim _{x \rightarrow-\infty} f(x)$ أحسب $(l$\\
+<q>ب) بيّن أنّمه من أجل كل عدد حقيقي $f^{\prime}(x)=\frac{x g(x)}{\left(x^{2}+2\right)^{2}}: x$\\
+<q>ج ادرس اتّ جاه تغيّر الذّالة $f$ ثمّ شكّل جدول تغيّر اتها.\\
+<q>أ ()$^{\text {بيّن أنّ المستقيم }(\Delta) \text { ذي المعادلة } y=x \text { مقارب مائل لـ }\left(C_{f}\right) \text { عند كل من }-\infty-\infty ~}$\\
+<q>ب) ادرس وضعيّة $\left(C_{f}\right)$ بالنّسبة إلى $(\Delta)$.\\
+<q>.3 بيّن أنّ : $f(\alpha)=\frac{3}{2} \alpha$ استنتج حصرا للعدد $f(\alpha)$.\\
+<q>4. ارسم كلّا من $\left(C_{f}\right)$ و\\
+<q>5 . ناقش بيانيا وحسب قيم الوسيط الحقيقي $m$ عدد وإشارة حلول المعادلة : $f(x)=m$
+<endOfExercise>
+<context>
+لتكن الدالة \(g\) المعرفة على \(\mathbb{R}\) كما يلي:
+
+$$
+g(x)=(x-1)e^x-1
+$$
+
+<q>
+احسب نهايات الدالة \(g\) عند أطراف مجموعة التعريف.
+
+<q>
+ادرس اتجاه تغير الدالة \(g\)، ثم شكل جدول تغيراتها.
+
+<q>
+أثبت أن المعادلة
+
+$$
+g(x)=0
+$$
+
+تقبل حلاً وحيدًا \(\alpha\) حيث:
+
+$$
+1.2 \le \alpha \le 1.3
+$$
+
+<q>
+استنتج حسب قيم \(x\) إشارة \(g(x)\) على \(\mathbb{R}\).
+
+<context>
+نعرف الدالة \(f\) على \(\mathbb{R}\) بـ:
+
+$$
+f(x)=\frac{-2x}{\left(e^x-1\right)}
+$$
+
+وليكن \((C_f)\) منحناها البياني في المستوى المنسوب إلى معلم متعامد ومتجانس \((O,\vec{i},\vec{j})\).
+
+<q>
+احسب نهايات الدالة \(f\) عند حدود مجموعة التعريف.
+
+<q>
+أثبت أنه من أجل كل عدد حقيقي \(x \in \mathbb{R}\):
+
+$$
+f'(x)=\frac{-2g(x)}{\left(e^x-1\right)^2}
+$$
+
+<q>
+استنتج اتجاه تغير الدالة \(f\)، ثم شكل جدول تغيراتها.
+
+<q>
+أثبت أن المنحنى \((C_f)\) يقبل مستقيمين مقاربين، أحدهما المستقيم \((\Delta)\) ذو المعادلة:
+
+$$
+y=2x
+$$
+
+<q>
+ادرس الوضع النسبي للمنحنى \((C_f)\) بالنسبة إلى المستقيم \((\Delta)\).
+
+<q>
+أثبت أن:
+
+$$
+f(\alpha)=2(\alpha-1)
+$$
+
+ثم استنتج حصرًا لـ \(f(\alpha)\).
+
+<q>
+ارسم المنحنى \((C_f)\) والمستقيم \((\Delta)\).
+
+<q>
+ناقش بيانياً، حسب قيم الوسيط الحقيقي \(m\)، عدد وإشارة حلول المعادلة:
+
+$$
+2x\left(\frac{1}{e^x+1}-1\right)=m
+$$
+
+<endOfExercise>
+
+
+""")
 
     # Step 1: Train the Tokenizer (Generates dzair_ryadi_tokenizer.model)
     MODEL_PREFIX = "dzair_ryadi_tokenizer"
     train_arabic_math_tokenizer(
         corpus_filepath=dummy_corpus_path,
         model_prefix=MODEL_PREFIX,
-        vocab_size=416
+        vocab_size=1147
     )
 
     # Step 2: Test on In-Domain & Unseen OOV Text

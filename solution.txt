@@ -1,0 +1,40 @@
+<s1>
+f_prime = diff(f, x)
+import re
+import math
+import random
+import os
+import importlib.util
+from pathlib import Path
+import numpy as np
+
+spec = importlib.util.spec_from_file_location(
+    "signal",
+    Path(__file__).with_name("math-engin.py")
+)
+
+signal = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(signal)
+
+solution=signal.SignTable(expr).compute()
+DataForNextQuestion="""
+import re
+import math
+import random
+import os
+import importlib.util
+from pathlib import Path
+import numpy as np
+
+spec = importlib.util.spec_from_file_location(
+    "signal",
+    Path(__file__).with_name("math-engin.py")
+)
+
+signal = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(signal)
+f_prime=diff(f, x)
+sign_f_prime=signal.SignTable(expr).compute()
+"""
+
+<s2>
